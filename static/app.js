@@ -12,6 +12,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const workspaceSection = document.getElementById('workspaceSection');
 
     const ytEmbedPlayer = document.getElementById('ytEmbedPlayer');
+    const videoPlaceholder = document.getElementById('videoPlaceholder');
+    const videoThumbnail = document.getElementById('videoThumbnail');
+    const videoPreviewTitle = document.getElementById('videoPreviewTitle');
+    const videoPlayBtn = document.getElementById('videoPlayBtn');
+    const openVideoLink = document.getElementById('openVideoLink');
     const metaTitle = document.getElementById('metaTitle');
     const metaChannel = document.getElementById('metaChannel');
     const metaDuration = document.getElementById('metaDuration');
@@ -41,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const savedTheme = localStorage.getItem('lumora_theme') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme);
     if (themeBtnText) {
-        themeBtnText.textContent = savedTheme === 'dark' ? 'Whitish Glass' : 'Dark Space';
+        themeBtnText.textContent = savedTheme === 'dark' ? 'Light theme' : 'Dark theme';
     }
 
     themeToggleBtn.addEventListener('click', () => {
@@ -50,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.documentElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('lumora_theme', newTheme);
         if (themeBtnText) {
-            themeBtnText.textContent = newTheme === 'dark' ? 'Whitish Glass' : 'Dark Space';
+            themeBtnText.textContent = newTheme === 'dark' ? 'Light theme' : 'Dark theme';
         }
     });
 
@@ -71,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const url = ytUrlInput.value.trim();
         const videoId = extractYouTubeId(url);
         if (videoId) {
-            ytEmbedPlayer.src = `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`;
+            setVideoSource(videoId);
             triggerMetadataFetch(url);
         }
     });
@@ -82,6 +87,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const match = url.match(regExp);
         return match ? match[1] : null;
     }
+
+    function setVideoSource(videoId) {
+        ytEmbedPlayer.src = `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`;
+        videoPlaceholder.classList.remove('hidden');
+        openVideoLink.href = `https://www.youtube.com/watch?v=${videoId}`;
+        openVideoLink.classList.remove('hidden');
+    }
+
+    videoPlayBtn.addEventListener('click', () => {
+        videoPlaceholder.classList.add('hidden');
+    });
 
     async function triggerMetadataFetch(url) {
         try {
@@ -101,9 +117,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderMetadata(meta) {
         if (meta.title) metaTitle.textContent = meta.title;
+        if (meta.title) videoPreviewTitle.textContent = meta.title;
+        if (meta.thumbnail) videoThumbnail.src = meta.thumbnail;
         if (meta.channel) metaChannel.textContent = meta.channel;
         if (meta.duration) metaDuration.textContent = meta.duration;
-        if (meta.view_count) metaViews.textContent = Number(meta.view_count).toLocaleString();
+        if (meta.view_count) metaViews.textContent = `${Number(meta.view_count).toLocaleString()} views`;
         if (meta.description) metaDescription.textContent = meta.description;
         chatSubtitle.textContent = `Context: ${meta.title || 'YouTube Video'}`;
     }
@@ -133,12 +151,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const videoId = extractYouTubeId(url);
         if (videoId) {
-            ytEmbedPlayer.src = `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`;
+            setVideoSource(videoId);
         }
 
         // Show Stepper & Progress
         processingCard.classList.remove('hidden');
         workspaceSection.classList.add('hidden');
+        const analysisStatus = document.getElementById('analysisStatus');
+        if (analysisStatus) analysisStatus.textContent = 'Analyzing your video';
         updateProgress(10, 'Step 1: Extracting Metadata & Audio Specs...', 'step1');
 
         const timers = [];
@@ -167,12 +187,14 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 const errorMsg = data.detail || data.error || data.message || 'Unknown error during pipeline execution.';
                 processingStepTitle.textContent = `Error: ${errorMsg}`;
+                if (analysisStatus) analysisStatus.textContent = 'Analysis failed';
                 alert(`Error processing video: ${errorMsg}`);
                 setTimeout(() => processingCard.classList.add('hidden'), 3000);
             }
         } catch (err) {
             timers.forEach(t => clearTimeout(t));
             console.error('Pipeline error:', err);
+            if (analysisStatus) analysisStatus.textContent = 'Analysis failed';
             alert(`Failed to connect to LUMORA AI server: ${err.message || err}`);
             processingCard.classList.add('hidden');
         }
@@ -195,6 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderResults(data) {
         if (data.metadata) renderMetadata(data.metadata);
+        document.getElementById('pageTitle').textContent = 'Your video, distilled.';
 
         summaryContent.innerHTML = formatMarkdown(data.summary || "No summary available.");
         talksContent.innerHTML = formatMarkdown(data.key_talks || "No key talks extracted.");
@@ -203,7 +226,21 @@ document.addEventListener('DOMContentLoaded', () => {
         openQuestionsContent.innerHTML = formatMarkdown(data.open_questions || "No open questions extracted.");
 
         fullTranscriptText = data.transcript || "";
+        transcriptSearchInput.value = '';
         transcriptContent.textContent = fullTranscriptText;
+        const transcriptCount = document.getElementById('transcriptCount');
+        if (transcriptCount) {
+            const wordCount = fullTranscriptText.trim() ? fullTranscriptText.trim().split(/\s+/).length : 0;
+            transcriptCount.textContent = `${wordCount.toLocaleString()} words`;
+        }
+        const languageTag = document.querySelector('.language-tag');
+        if (languageTag) {
+            languageTag.textContent = languageSelect.options[languageSelect.selectedIndex].text;
+        }
+        const analysisStatus = document.getElementById('analysisStatus');
+        if (analysisStatus) {
+            analysisStatus.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 4 4L19 6"/></svg> Analysis complete';
+        }
     }
 
     function formatMarkdown(text) {
@@ -217,39 +254,25 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/\n/g, '<br>');
     }
 
-    // 4. Tab Navigation
-    const tabBtns = document.querySelectorAll('.tab-btn');
-    tabBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            tabBtns.forEach(b => b.classList.remove('active'));
-            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-
-            btn.classList.add('active');
-            const targetTab = btn.getAttribute('data-tab');
-            const paneId = 'tab' + targetTab.charAt(0).toUpperCase() + targetTab.slice(1);
-            document.getElementById(paneId).classList.add('active');
-        });
-    });
-
-    // 5. Transcript Search Filter
+    // 4. Transcript Search Filter
     transcriptSearchInput.addEventListener('input', (e) => {
-        const query = e.target.value.toLowerCase();
+        const query = e.target.value.trim().toLowerCase();
         if (!query) {
             transcriptContent.textContent = fullTranscriptText;
             return;
         }
-        const sentences = fullTranscriptText.split('. ');
-        const matches = sentences.filter(s => s.toLowerCase().includes(query));
-        transcriptContent.innerHTML = matches.map(s => s.replace(new RegExp(query, 'gi'), match => `<mark style="background:#FF6B35; color:#fff; padding:2px 4px; border-radius:4px;">${match}</mark>`)).join('. ');
+        const sentences = fullTranscriptText.match(/[^.!?]+[.!?]?/g) || [fullTranscriptText];
+        const matches = sentences.filter(sentence => sentence.toLowerCase().includes(query));
+        transcriptContent.textContent = matches.join(' ').trim();
     });
 
-    // 6. Floating Chatbot Bubble Logic
+    // 5. Embedded Assistant Panel
     chatToggleBtn.addEventListener('click', () => {
-        chatModal.classList.toggle('hidden');
+        chatModal.classList.remove('is-collapsed');
     });
 
     chatCloseBtn.addEventListener('click', () => {
-        chatModal.classList.add('hidden');
+        chatModal.classList.add('is-collapsed');
     });
 
     chatForm.addEventListener('submit', (e) => {
@@ -261,7 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     window.sendQuickPrompt = function(promptText) {
-        chatModal.classList.remove('hidden');
+        chatModal.classList.remove('is-collapsed');
         sendChatMessage(promptText);
     };
 
@@ -324,58 +347,4 @@ document.addEventListener('DOMContentLoaded', () => {
         if (el) el.remove();
     }
 
-    // 7. Interactive Ambient Cosmic Particle Canvas
-    const canvas = document.getElementById('gravityCanvas');
-    if (canvas) {
-        const ctx = canvas.getContext('2d');
-        let width = canvas.width = window.innerWidth;
-        let height = canvas.height = window.innerHeight;
-
-        window.addEventListener('resize', () => {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-        });
-
-        const particles = [];
-        const numParticles = 45;
-        const colors = [
-            'rgba(168, 85, 247, ',
-            'rgba(59, 130, 246, ',
-            'rgba(236, 72, 153, '
-        ];
-
-        for (let i = 0; i < numParticles; i++) {
-            particles.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                radius: Math.random() * 2.8 + 0.8,
-                color: colors[Math.floor(Math.random() * colors.length)],
-                alpha: Math.random() * 0.45 + 0.15,
-                speedX: (Math.random() - 0.5) * 0.45,
-                speedY: (Math.random() - 0.5) * 0.45
-            });
-        }
-
-        function animateCanvas() {
-            ctx.clearRect(0, 0, width, height);
-            particles.forEach(p => {
-                p.x += p.speedX;
-                p.y += p.speedY;
-
-                if (p.x < 0) p.x = width;
-                if (p.x > width) p.x = 0;
-                if (p.y < 0) p.y = height;
-                if (p.y > height) p.y = 0;
-
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-                ctx.fillStyle = p.color + p.alpha + ')';
-                ctx.shadowBlur = 14;
-                ctx.shadowColor = '#A855F7';
-                ctx.fill();
-            });
-            requestAnimationFrame(animateCanvas);
-        }
-        animateCanvas();
-    }
 });

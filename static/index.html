@@ -3,287 +3,239 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LUMORA AI - YouTube Video Intelligence Studio</title>
-    <meta name="description" content="Extract insights, transcriptions, summaries, action items, and chat interactively with any YouTube video using LUMORA AI.">
-    <!-- Google Fonts -->
+    <title>LUMORA AI — Video intelligence, distilled</title>
+    <meta name="description" content="Turn YouTube videos into clear summaries, searchable transcripts, key takeaways, and an AI conversation.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/style.css?v=2.0">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css?v=3.1">
 </head>
 <body>
-    <!-- Background Canvas -->
-    <canvas id="gravityCanvas"></canvas>
-
     <div class="app-container">
-        <!-- Top YouTube Studio Navigation -->
-        <header class="navbar motion-card">
-            <div class="nav-brand">
-                <div class="yt-logo-badge motion-pulse">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="#FF0000">
-                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                    </svg>
-                </div>
-                <div class="brand-text">
-                    <h1>LUMORA <span class="yt-studio-tag">STUDIO AI</span></h1>
-                    <span class="tagline">YouTube Video Intelligence Engine</span>
-                </div>
-            </div>
-
+        <header class="navbar">
+            <a class="brand" href="#" aria-label="LUMORA AI home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 28 28" width="25" height="25"><path d="M14 2 27 25H1L14 2Z" fill="currentColor"/><path d="m14 11 8 14H6l8-14Z" fill="#17131f"/></svg>
+                </span>
+                <span class="brand-name">lumora</span>
+            </a>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a class="nav-link active" href="#workspaceSection">Workspace</a>
+                <span class="nav-link muted" aria-disabled="true">My library</span>
+            </nav>
             <div class="nav-actions">
-                <button class="theme-toggle-btn motion-btn" id="themeToggleBtn" aria-label="Toggle Dark/Light Mode" title="Switch Theme (Whitish Glass / Dark Space)">
-                    <svg class="sun-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-                    </svg>
-                    <svg class="moon-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-                    </svg>
-                    <span id="themeBtnText">Whitish Glass</span>
+                <span class="pro-badge">PRO</span>
+                <button class="nav-button theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="Toggle color theme">
+                    <svg class="sun-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+                    <svg class="moon-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.6 8.6 0 1 0 20.5 15.5Z"/></svg>
+                    <span id="themeBtnText">Light theme</span>
+                </button>
+                <button class="nav-button workspace-menu" type="button" aria-label="Current workspace">
+                    <span class="workspace-dot"></span>
+                    My workspace
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg>
                 </button>
             </div>
         </header>
 
-        <!-- Main YouTube Hero Section -->
-        <section class="hero-section">
-            <div class="hero-header motion-fade-in">
-                <h2>Analyze Any <span class="brand-highlight">YouTube Video</span> with RAG AI</h2>
-                <p>Paste a YouTube video link to generate intelligent summaries, key chapter breakdowns, action points, and interactive AI chat.</p>
+        <section class="hero-section" aria-labelledby="pageTitle">
+            <div class="hero-heading">
+                <h1 id="pageTitle">Less watching. More understanding.</h1>
+                <span class="hero-note" id="analysisStatus">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14Z"/></svg>
+                    Your next idea starts here
+                </span>
             </div>
 
-            <div class="input-card motion-card yt-search-container">
+            <div class="url-card">
                 <form id="urlForm" class="url-form">
-                    <div class="input-group yt-input-bar">
-                        <div class="input-icon">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="#FF0000">
-                                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                            </svg>
-                        </div>
-                        <input type="url" id="ytUrlInput" placeholder="Search or paste YouTube video URL..." required autocomplete="off">
-                        <button type="button" class="paste-btn motion-btn" id="pasteBtn" title="Paste link from clipboard">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
-                                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
-                            </svg>
-                            <span>Paste</span>
+                    <div class="url-input-wrap">
+                        <svg class="link-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.71-1.71"/></svg>
+                        <input type="url" id="ytUrlInput" placeholder="Paste a YouTube video link to get started" required autocomplete="off" aria-label="YouTube video URL">
+                        <span class="url-kind">YouTube video</span>
+                        <button type="button" class="paste-btn" id="pasteBtn" title="Paste link from clipboard" aria-label="Paste from clipboard">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1.5"/></svg>
+                        </button>
+                        <button type="submit" class="submit-btn" id="submitBtn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg>
+                            <span>Analyze video</span>
                         </button>
                     </div>
-
-                    <div class="form-controls">
-                        <div class="lang-selector">
-                            <label for="languageSelect">Whisper Pipeline:</label>
-                            <select id="languageSelect">
-                                <option value="english" selected>English (Whisper Base Engine)</option>
-                                <option value="hinglish">Hinglish / Hindi (Sarvam Speech AI)</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="submit-btn motion-btn yt-red-btn" id="submitBtn">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M8 5v14l11-7z"/>
-                            </svg>
-                            <span>Analyze Video</span>
-                        </button>
+                    <div class="url-options">
+                        <span>Transcription language</span>
+                        <select id="languageSelect" aria-label="Transcription language">
+                            <option value="english" selected>English</option>
+                            <option value="hinglish">Hinglish / Hindi</option>
+                        </select>
+                        <span class="url-hint">YouTube links work best</span>
                     </div>
                 </form>
             </div>
 
-            <!-- YouTube Stepper Progress (Hidden by default) -->
-            <div class="processing-card motion-card hidden" id="processingCard">
+            <div class="processing-card hidden" id="processingCard">
                 <div class="processing-header">
-                    <div class="spinner-ring yt-spinner"></div>
+                    <div class="spinner-ring"></div>
                     <div class="processing-info">
-                        <h4 id="processingStepTitle">Processing YouTube Video...</h4>
-                        <p id="processingStepSubtitle">Extracting audio stream, generating Whisper transcription & building RAG index.</p>
+                        <h2 id="processingStepTitle">Processing video...</h2>
+                        <p id="processingStepSubtitle">Creating your transcript and insights.</p>
                     </div>
                 </div>
-                <div class="progress-bar-container">
-                    <div class="progress-bar-fill yt-progress-fill" id="progressBarFill"></div>
-                </div>
+                <div class="progress-bar-container"><div class="progress-bar-fill" id="progressBarFill"></div></div>
                 <div class="steps-grid">
                     <div class="step-item active" id="step1">1. Metadata</div>
-                    <div class="step-item" id="step2">2. Audio Stream</div>
-                    <div class="step-item" id="step3">3. Transcription</div>
+                    <div class="step-item" id="step2">2. Audio</div>
+                    <div class="step-item" id="step3">3. Transcript</div>
                     <div class="step-item" id="step4">4. Insights</div>
-                    <div class="step-item" id="step5">5. Vector RAG</div>
+                    <div class="step-item" id="step5">5. AI index</div>
                 </div>
             </div>
         </section>
 
-        <!-- Main Workspace Section -->
         <main class="workspace-section hidden" id="workspaceSection">
-            <!-- Left Panel: YouTube Embedded Player & Metadata -->
-            <div class="media-column">
-                <div class="video-frame-wrap motion-card yt-player-card">
-                    <div class="video-container">
-                        <iframe id="ytEmbedPlayer" src="" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                    </div>
+            <div class="workspace-grid">
+                <div class="main-column">
+                    <section class="video-card panel">
+                        <div class="video-container">
+                            <iframe id="ytEmbedPlayer" src="" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                            <div class="video-placeholder" id="videoPlaceholder">
+                                <img class="video-thumbnail" id="videoThumbnail" alt="">
+                                <div class="video-placeholder-content">
+                                    <span class="video-preview-label">VIDEO PREVIEW</span>
+                                    <h2 class="video-preview-title" id="videoPreviewTitle">Your video, distilled.</h2>
+                                    <button class="play-video-btn" id="videoPlayBtn" type="button" aria-label="Play video in workspace">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="video-details">
+                        <div class="details-heading">
+                            <h2 class="video-title" id="metaTitle">Your video title</h2>
+                            <div class="video-detail-actions">
+                                <a class="watch-link hidden" id="openVideoLink" href="#" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+                                <span class="analyzed-badge"><span></span> Analyzed</span>
+                            </div>
+                        </div>
+                        <div class="video-meta-line">
+                            <span id="metaChannel">YouTube video</span><span class="meta-separator">•</span>
+                            <span id="metaDuration">Duration pending</span><span class="meta-separator">•</span>
+                            <span id="metaViews">Views unavailable</span>
+                        </div>
+                        <p class="video-description" id="metaDescription">Video details will appear here after you paste a link.</p>
+                    </section>
+
+                    <section class="content-card panel summary-card">
+                        <div class="section-title-row">
+                            <div class="section-title">
+                                <span class="sparkle-icon">✧</span>
+                                <h2>The big picture</h2>
+                            </div>
+                            <button class="icon-button copy-btn" type="button" onclick="copyContent('summaryContent')" aria-label="Copy summary" title="Copy summary">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+                            </button>
+                        </div>
+                        <div class="formatted-output summary-output" id="summaryContent">
+                            <p class="placeholder-text">Analyze a video to see its key ideas in a concise summary.</p>
+                        </div>
+                    </section>
+
+                    <section class="content-card panel takeaways-card">
+                        <div class="section-title-row">
+                            <div class="section-title">
+                                <span class="sparkle-icon">✧</span>
+                                <h2>Key takeaways</h2>
+                            </div>
+                            <span class="section-caption">Worth remembering</span>
+                        </div>
+                        <div class="formatted-output takeaways-output" id="talksContent">
+                            <p class="placeholder-text">The most useful moments from the video will appear here.</p>
+                        </div>
+                    </section>
+
+                    <section class="content-card panel actions-card">
+                        <div class="section-title-row">
+                            <div class="section-title"><span class="sparkle-icon">✧</span><h2>Action points</h2></div>
+                            <button class="icon-button copy-btn" type="button" onclick="copyContent('actionsContent')" aria-label="Copy action points" title="Copy action points">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+                            </button>
+                        </div>
+                        <div class="actions-grid" id="actionsContent">
+                            <div class="action-box"><h3>Action items</h3><div class="formatted-output" id="actionItemsContent">No action items loaded.</div></div>
+                            <div class="action-box"><h3>Key decisions</h3><div class="formatted-output" id="keyDecisionsContent">No key decisions loaded.</div></div>
+                            <div class="action-box full-width"><h3>Open questions</h3><div class="formatted-output" id="openQuestionsContent">No open questions loaded.</div></div>
+                        </div>
+                    </section>
                 </div>
 
-                <div class="metadata-card motion-card" id="metadataCard">
-                    <div class="yt-video-header">
-                        <h3 class="video-title" id="metaTitle">Video Metadata</h3>
-                    </div>
-                    <div class="meta-stats-grid">
-                        <div class="stat-box">
-                            <span class="stat-label">Channel</span>
-                            <span class="stat-value channel-badge" id="metaChannel">---</span>
-                        </div>
-                        <div class="stat-box">
-                            <span class="stat-label">Duration</span>
-                            <span class="stat-value" id="metaDuration">--:--</span>
-                        </div>
-                        <div class="stat-box">
-                            <span class="stat-label">Views</span>
-                            <span class="stat-value" id="metaViews">---</span>
-                        </div>
-                    </div>
-                    <div class="meta-description-box" id="metaDescBox">
-                        <p id="metaDescription">Extracting video description...</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right Panel: YouTube Studio Insights & Tabs -->
-            <div class="insights-column motion-card">
-                <div class="tabs-header yt-chips-bar">
-                    <button class="tab-btn active motion-btn yt-chip" data-tab="summary">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                        Executive Summary
-                    </button>
-                    <button class="tab-btn motion-btn yt-chip" data-tab="talks">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        Key Topics
-                    </button>
-                    <button class="tab-btn motion-btn yt-chip" data-tab="actions">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-                        Actions & Decisions
-                    </button>
-                    <button class="tab-btn motion-btn yt-chip" data-tab="transcript">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                        Full Transcript
-                    </button>
-                </div>
-
-                <div class="tabs-content">
-                    <!-- Tab 1: Executive Summary -->
-                    <div class="tab-pane active" id="tabSummary">
-                        <div class="pane-action-bar">
-                            <h4>AI Executive Summary</h4>
-                            <button class="copy-btn motion-btn" onclick="copyContent('summaryContent')">Copy Summary</button>
-                        </div>
-                        <div class="formatted-output" id="summaryContent">
-                            <p class="placeholder-text">Run analysis on a YouTube video to generate executive summary.</p>
-                        </div>
-                    </div>
-
-                    <!-- Tab 2: Key Talks -->
-                    <div class="tab-pane" id="tabTalks">
-                        <div class="pane-action-bar">
-                            <h4>Key Topics & Chapters</h4>
-                            <button class="copy-btn motion-btn" onclick="copyContent('talksContent')">Copy Topics</button>
-                        </div>
-                        <div class="formatted-output" id="talksContent">
-                            <p class="placeholder-text">Key topics discussed in the video will appear here.</p>
-                        </div>
-                    </div>
-
-                    <!-- Tab 3: Action Items & Decisions -->
-                    <div class="tab-pane" id="tabActions">
-                        <div class="pane-action-bar">
-                            <h4>Action Points & Takeaways</h4>
-                            <button class="copy-btn motion-btn" onclick="copyContent('actionsContent')">Copy All</button>
-                        </div>
-                        <div class="actions-grid">
-                            <div class="action-box">
-                                <h5>Action Items</h5>
-                                <div class="formatted-output" id="actionItemsContent">No action items loaded.</div>
+                <aside class="side-column">
+                    <section class="transcript-card panel">
+                        <div class="panel-heading transcript-heading">
+                            <div>
+                                <h2>Transcript</h2>
+                                <span class="transcript-count" id="transcriptCount">Full video transcript</span>
                             </div>
-                            <div class="action-box">
-                                <h5>Key Decisions</h5>
-                                <div class="formatted-output" id="keyDecisionsContent">No key decisions loaded.</div>
-                            </div>
-                            <div class="action-box full-width">
-                                <h5>Open Questions</h5>
-                                <div class="formatted-output" id="openQuestionsContent">No open questions loaded.</div>
+                            <div class="transcript-tools">
+                                <button class="icon-button copy-btn" type="button" onclick="copyContent('transcriptContent')" aria-label="Copy transcript" title="Copy transcript">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+                                </button>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Tab 4: Full Transcript -->
-                    <div class="tab-pane" id="tabTranscript">
-                        <div class="pane-action-bar">
-                            <div class="transcript-search">
-                                <input type="text" id="transcriptSearchInput" placeholder="Search in transcript...">
-                            </div>
-                            <button class="copy-btn motion-btn" onclick="copyContent('transcriptContent')">Copy Transcript</button>
-                        </div>
+                        <label class="transcript-search">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                            <input type="search" id="transcriptSearchInput" placeholder="Find a word or phrase..." aria-label="Search transcript">
+                            <span>⌘ F</span>
+                        </label>
                         <div class="transcript-box" id="transcriptContent">
-                            <p class="placeholder-text">Full transcript will appear here after video processing completes.</p>
+                            <p class="placeholder-text">The searchable transcript will appear here after analysis.</p>
                         </div>
-                    </div>
-                </div>
+                        <div class="transcript-footer"><span>Transcript generated by LUMORA</span><span class="language-tag">English</span></div>
+                    </section>
+
+                    <section class="chat-panel panel" id="chatModal">
+                        <div class="panel-heading chat-heading">
+                            <div class="section-title">
+                                <span class="sparkle-icon">✧</span>
+                                <h2>Ask Lumora</h2>
+                            </div>
+                            <div class="chat-heading-actions">
+                                <span class="assistant-label" id="chatSubtitle">VIDEO ASSISTANT</span>
+                                <button class="icon-button chat-close-btn" id="chatCloseBtn" type="button" aria-label="Collapse assistant" title="Collapse assistant">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <button class="chat-toggle-btn" id="chatToggleBtn" type="button">Ask a question grounded in this video</button>
+                        <div class="chat-collapsible">
+                            <p class="chat-intro">Go beyond the summary. Ask a question and get an answer grounded in the video.</p>
+                            <div class="chat-suggestions">
+                                <button class="suggestion-chip" type="button" onclick="sendQuickPrompt('How can I apply the main ideas from this video?')">How can I apply the main ideas?</button>
+                                <button class="suggestion-chip" type="button" onclick="sendQuickPrompt('Explain the key takeaways from this video.')">Explain the key takeaways</button>
+                                <button class="suggestion-chip" type="button" onclick="sendQuickPrompt('Turn the key takeaways into an action plan.')">Turn this into an action plan</button>
+                            </div>
+                            <div class="chat-body" id="chatBody" aria-live="polite">
+                                <div class="message ai-message"><div class="msg-bubble">Hi! Ask any question about this video in English, Hindi, or Hinglish.</div></div>
+                            </div>
+                            <form class="chat-input-form" id="chatForm">
+                                <input type="text" id="chatInput" placeholder="Ask anything about this video..." autocomplete="off" aria-label="Ask a question">
+                                <button type="submit" id="chatSendBtn" aria-label="Send message">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                                </button>
+                            </form>
+                            <p class="chat-footnote">Answers are grounded in the video · Press Enter to send</p>
+                        </div>
+                    </section>
+                </aside>
             </div>
         </main>
 
-        <!-- Floating AI Chatbot Launcher (YouTube Red Style) -->
-        <div class="chat-bubble-launcher" id="chatLauncher">
-            <button class="chat-toggle-btn motion-btn yt-chat-btn" id="chatToggleBtn" aria-label="Open AI Assistant">
-                <svg class="chat-open-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                </svg>
-                <svg class="chat-close-icon hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                </svg>
-            </button>
-        </div>
-
-        <!-- Floating Chat Modal Drawer -->
-        <div class="chat-modal hidden motion-spring-in" id="chatModal">
-            <div class="chat-header yt-chat-header">
-                <div class="chat-title-info">
-                    <div class="ai-avatar yt-avatar">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#FF0000">
-                            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3>Video AI Assistant</h3>
-                        <span class="chat-subtitle" id="chatSubtitle">RAG Chat Context Active</span>
-                    </div>
-                </div>
-                <button class="chat-close-btn motion-btn" id="chatCloseBtn">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                    </svg>
-                </button>
-            </div>
-
-            <div class="chat-body" id="chatBody">
-                <div class="message ai-message">
-                    <div class="msg-bubble">
-                        Hi! Ask any question about this video in English, Hindi, or Hinglish.
-                    </div>
-                </div>
-            </div>
-
-            <!-- Quick Suggestions -->
-            <div class="chat-suggestions">
-                <button class="suggestion-chip motion-btn" onclick="sendQuickPrompt('What are the top 3 key takeaways from this video?')">3 Takeaways</button>
-                <button class="suggestion-chip motion-btn" onclick="sendQuickPrompt('List all action items mentioned')">Action Items</button>
-                <button class="suggestion-chip motion-btn" onclick="sendQuickPrompt('Summary bataye is video ki')">Hinglish Summary</button>
-            </div>
-
-            <form class="chat-input-form" id="chatForm">
-                <input type="text" id="chatInput" placeholder="Ask a question about this video..." autocomplete="off">
-                <button type="submit" id="chatSendBtn" class="motion-btn yt-send-btn" aria-label="Send message">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                    </svg>
-                </button>
-            </form>
-        </div>
-
+        <footer class="app-footer">
+            <span><span class="footer-sparkle">✧</span> Built for curious minds.</span>
+            <span>AI can make mistakes. Always check the source video.</span>
+        </footer>
     </div>
 
-    <script src="/static/app.js?v=2.0"></script>
+    <script src="/static/app.js?v=3.1"></script>
 </body>
 </html>

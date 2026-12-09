@@ -8,7 +8,7 @@ from core.vector_store import build_vector_store, load_vector_store, get_retriev
 
 def get_llm():
     return ChatGroq(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-120b",
         groq_api_key=os.getenv("GROQ_API_KEY"),
         temperature=0.3,
     )
